@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wishes for Jerry C at 40</title>
+<title>Send a wish to Jerry C</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -18,11 +18,13 @@ nav a[aria-current]{color:var(--ink);background:var(--soft)}
 #sky{position:relative;height:min(58vh,440px);margin:0 -20px;cursor:crosshair;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #sky:focus-visible{outline:2px solid var(--fl);outline-offset:-4px}
 .dot{position:absolute;width:2px;height:2px;border-radius:50%;background:#c9cde0;opacity:.35}
-.star{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(255,255,255,.55);animation:tw 3.2s ease-in-out infinite}
-.star.mine{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--pink);box-shadow:0 0 14px 5px rgba(255,179,199,.7)}
+.star{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 3px rgba(255,190,90,.55);animation:drift 7s ease-in-out infinite,tw 2.6s ease-in-out infinite}
+.star.mine{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:var(--pink);box-shadow:0 0 16px 6px rgba(255,179,199,.7)}
+.spark{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;pointer-events:none}
 .ghost{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px dashed var(--gold);border-radius:50%;animation:spin 8s linear infinite;pointer-events:none}
 .tag{position:absolute;transform:translate(-50%,14px);font-size:13px;color:var(--pink);white-space:nowrap;pointer-events:none}
-@keyframes tw{50%{opacity:.55;transform:scale(.8)}}
+@keyframes tw{50%{opacity:.55}}
+@keyframes drift{0%,100%{translate:0 0}25%{translate:5px -4px}50%{translate:-3px -8px}75%{translate:-6px -2px}}
 @keyframes spin{to{transform:rotate(360deg)}}
 #cake{position:absolute;left:50%;bottom:0;width:120px;transform:translateX(-50%);color:var(--ink);pointer-events:none}
 #flame{transform-origin:60px 40px;transition:opacity .5s,transform .5s}
@@ -86,13 +88,19 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
 .rec.on .dotrec{animation:tw 1s infinite}
 #lang{position:absolute;top:10px;right:14px;z-index:3;font:inherit;font-size:14px;background:rgba(16,22,42,.8);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
 #lang:hover{border-color:var(--gold)}
+.pv{background:var(--soft);border:1.5px solid var(--line);border-radius:16px;padding:18px;text-align:left}
+.pv .pvt{font-size:13px;color:var(--gold);margin:0}
+.pv .media{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.chip{display:inline-block;font-size:14px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);color:var(--mute);margin:0 6px 6px 0}
+.btns{display:grid;gap:10px}
+#mine{margin:22px 0 6px}
 .demo{font-size:13px;color:var(--gold);text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
 <main>
   <section id="v-form">
-    <div id="sky" tabindex="0" role="button" aria-label="Choose where your star will shine">
+    <div id="sky" tabindex="0" role="button" aria-label="Choose where your firework will burst">
       <button id="lang" type="button" aria-label="Switch language">English</button>
       <div class="skyhint" id="skyhint"></div>
       <svg id="cake" viewBox="0 0 120 150" aria-hidden="true">
@@ -135,13 +143,18 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
         </div>
         <div class="media" id="picked" style="margin-top:12px"></div>
       </div>
+      <div id="pv" class="card pv" hidden aria-live="polite"></div>
       <div id="err" class="note err" role="alert"></div>
-      <button class="go" id="send" type="submit"></button>
+      <div class="btns">
+        <button class="ghostbtn" id="pvb" type="button"></button>
+        <button class="go" id="send" type="submit"></button>
+      </div>
     </form>
 
     <div id="done" class="done" hidden>
       <h2><span data-t="doneA"></span> <b data-t="doneB"></b></h2>
       <p class="lede" data-t="doneP"></p>
+      <div id="mine" class="card pv"></div>
       <button class="link" id="edit" type="button" data-t="edit"></button>
     </div>
   </section>
@@ -163,20 +176,20 @@ let items = [], pos = null, ghost = null, mineEl = null, tagEl = null, placing =
 
 const TX = {
   en: {
-    h1a: "Light a candle", h1b: "for Jerry C",
-    lede: "Write a wish, add a photo, a video or a voice note if you like, then light your candle. Its flame becomes your star on his 40th birthday.",
+    h1a: "Send a wish", h1b: "to Jerry C",
+    lede: "Write a wish, add a photo, a video or a voice note if you like, then send it. It goes up as a little firework, one of the bright moments we'll celebrate on his 40th birthday.",
     demo: "Preview mode: not connected to storage yet, so nothing is saved.",
     nameL: "Your name", nameP: "So he knows who it's from",
-    msgL: "Your wish", msgP: "A memory, a hope for the next forty, or just happy birthday.",
+    msgL: "Your wish", msgP: "A memory, something you want to tell him, or simply happy birthday.",
     addB: "Add photos or video", addH: "Optional. Up to 4 files, 30 MB each.",
     rec: "Record a voice note", recH: "Up to 2 minutes", recStop: "Stop recording",
-    light: "Light my candle", update: "Update my wish", lighting: "Lighting…",
+    light: "Send my wish", update: "Update my wish", lighting: "Sending…",
     sending: (n, m) => "Sending file " + n + " of " + m + "…",
-    doneA: "There's", doneB: "your star",
-    doneP: "Your wish is waiting up there for Jerry's birthday. The white stars around it belong to other friends.",
+    doneA: "There goes", doneB: "your firework",
+    doneP: "Your wish is saved for Jerry's birthday. The little lights floating around it are other friends' wishes.",
     edit: "Change my wish",
-    foot: "Jerry sees the wishes on his birthday. Other friends see just the stars.",
-    skyPick: "Tap the sky to choose where your star will shine", skyPlaced: "That's your spot. Tap again to move it.", skyMove: "Tap the sky to move your star, or leave it where it is.",
+    foot: "Jerry sees the wishes on his birthday. Other friends only see the little lights.",
+    skyPick: "Tap the sky to choose where your firework will burst", skyPlaced: "That's your spot. Tap again to move it.", skyMove: "Tap the sky to move your firework, or leave it where it is.",
     you: "you", voice: "Voice note", photo: "Photo", video: "Video", file: "File", remove: "Remove",
     maxN: n => "You can add up to " + n + " files.",
     badType: f => f + " isn't a photo, video or audio file.",
@@ -185,23 +198,24 @@ const TX = {
     needName: "Please add your name so he knows who it's from.",
     needWish: "Write a wish or add a photo, video or voice note.",
     net: "Couldn't reach the wish box. Check your connection and try again.",
+    pvBtn: "Preview my wish", pvHide: "Hide preview", pvTitle: "This is how Jerry will see it", mineTitle: "Your wish, as you sent it", sent: "sent", noName: "Your name", noMsg: "(no message yet)",
     langBtn: "中文", langLabel: "切換成中文"
   },
   zh: {
-    h1a: "為 Jerry C", h1b: "點一根蠟燭",
-    lede: "寫下你的祝福，也可以附上照片、影片或語音留言，然後點亮你的蠟燭。在他 40 歲生日那天，燭火會化成屬於你的一顆星星。",
+    h1a: "送一個祝福", h1b: "給 Jerry C",
+    lede: "寫下你的祝福，也可以附上照片、影片或語音留言，然後送出。它會化成一朵小小的煙火，成為他 40 歲生日那天我們一起慶祝的閃亮時刻。",
     demo: "預覽模式：尚未連線到儲存空間，所以不會儲存任何內容。",
     nameL: "你的名字", nameP: "讓他知道是誰送的祝福",
-    msgL: "你的祝福", msgP: "一段回憶、對下一個四十年的期許，或是一句生日快樂。",
+    msgL: "你的祝福", msgP: "一段回憶、一句想對他說的話，或是一句生日快樂。",
     addB: "加入照片或影片", addH: "可不加。最多 4 個檔案，每個 30 MB 以內。",
     rec: "錄一段語音留言", recH: "最長 2 分鐘", recStop: "停止錄音",
-    light: "點亮我的蠟燭", update: "更新我的祝福", lighting: "點火中…",
+    light: "送出我的祝福", update: "更新我的祝福", lighting: "傳送中…",
     sending: (n, m) => "正在傳送第 " + n + " 個檔案，共 " + m + " 個…",
-    doneA: "那是", doneB: "你的星星",
-    doneP: "你的祝福正在天上等著 Jerry 的生日。旁邊的白色星星，是其他朋友的祝福。",
+    doneA: "看，", doneB: "你的煙火",
+    doneP: "你的祝福已經收好，等 Jerry 生日那天打開。旁邊飄著的小光點，是其他朋友的祝福。",
     edit: "修改我的祝福",
-    foot: "Jerry 會在生日那天看到大家的祝福。其他朋友只看得到星星。",
-    skyPick: "點一下夜空，選擇你的星星要在哪裡閃耀", skyPlaced: "就是這裡！再點一下可以換位置。", skyMove: "點一下夜空可以移動你的星星，也可以留在原處。",
+    foot: "Jerry 會在生日那天看到大家的祝福。其他朋友只看得到小光點。",
+    skyPick: "點一下夜空，選擇你的煙火要在哪裡綻放", skyPlaced: "就是這裡！再點一下可以換位置。", skyMove: "點一下夜空可以移動你的煙火，也可以留在原處。",
     you: "你", voice: "語音留言", photo: "照片", video: "影片", file: "檔案", remove: "移除",
     maxN: n => "最多只能加入 " + n + " 個檔案。",
     badType: f => f + " 不是照片、影片或音訊檔。",
@@ -210,6 +224,7 @@ const TX = {
     needName: "請填上你的名字，讓他知道是誰送的祝福。",
     needWish: "請寫下祝福，或加入照片、影片或語音留言。",
     net: "無法連到祝福信箱。請檢查網路連線後再試一次。",
+    pvBtn: "預覽我的祝福", pvHide: "收起預覽", pvTitle: "Jerry 會看到的樣子", mineTitle: "你送出的祝福", sent: "已送出", noName: "你的名字", noMsg: "（還沒寫祝福）",
     langBtn: "English", langLabel: "Switch to English"
   }
 };
@@ -219,7 +234,7 @@ let skyState = "pick", recording = false;
 function setSky(k) { skyState = k; $("#skyhint").textContent = k ? T()[k] : ""; }
 function applyLang() {
   document.documentElement.lang = lang === "zh" ? "zh-Hant-TW" : "en";
-  document.title = lang === "zh" ? "給 Jerry C 的 40 歲祝福" : "Wishes for Jerry C at 40";
+  document.title = lang === "zh" ? "送一個祝福給 Jerry C" : "Send a wish to Jerry C";
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = T()[el.dataset.t];
   for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = T()[el.dataset.tp];
   $("#lang").textContent = T().langBtn; $("#lang").setAttribute("aria-label", T().langLabel);
@@ -227,6 +242,7 @@ function applyLang() {
   if (!recording) { $("#rect").textContent = T().rec; $("#recs").textContent = T().recH; }
   const b = $("#send"); if (!b.disabled) b.textContent = saved ? T().update : T().light;
   if (typeof drawPicked === "function") drawPicked();
+  if (typeof drawPv === "function") { drawPv(); if (!$("#done").hidden) drawMine(); }
 }
 $("#lang").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; try { localStorage.setItem("wishes40lang", lang); } catch (_) {} applyLang(); });
 
@@ -271,12 +287,31 @@ function drawStar(p, mine, label) {
 function setLit(on) { $("#flame").setAttribute("opacity", on ? "1" : "0"); $("#flame").classList.toggle("lit", on); }
 function warm() { const n = $("#msg").value.length + $("#name").value.length; $("#wick").setAttribute("stroke", n ? "#ffd27a" : "currentColor"); }
 
+/* a small, minimal firework: sparks fly out and fade */
+function burst(x, y) {
+  const cols = ["#ff7a3d", "#ffd27a", "#ffb3c7", "#fff3dc"], n = 22;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("div"); s.className = "spark";
+    s.style.left = x + "px"; s.style.top = y + "px"; s.style.background = cols[i % cols.length];
+    s.style.boxShadow = "0 0 6px " + cols[i % cols.length];
+    sky.append(s);
+    const ang = (i / n) * Math.PI * 2 + Math.random() * .2, r = 46 + Math.random() * 34;
+    const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r;
+    s.animate([
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: `translate(${dx * .85}px,${dy * .85}px) scale(.9)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx}px,${dy + 18}px) scale(.3)`, opacity: 0 }
+    ], { duration: 1300 + Math.random() * 400, easing: "cubic-bezier(.15,.7,.3,1)" }).onfinish = () => s.remove();
+  }
+}
+
 function launch() {
   return new Promise(res => {
     const sr = sky.getBoundingClientRect(), cr = $("#cake").getBoundingClientRect();
     const sx = cr.left - sr.left + cr.width / 2, sy = cr.top - sr.top + cr.height * 0.2;
     const ex = pos.x * sr.width, ey = pos.y * sr.height;
     if (ghost) { ghost.remove(); ghost = null; }
+    setSky("");
     if (calm) { setLit(false); return res(); }
     sky.scrollIntoView({ behavior: "smooth", block: "start" });
     const f = document.createElement("div"); f.className = "fly"; f.style.left = sx + "px"; f.style.top = sy + "px"; sky.append(f);
@@ -287,7 +322,7 @@ function launch() {
       { transform: `translate(${mx - sx}px,${(sy + ey) / 2 - sy}px) scale(.8)`, offset: .5 },
       { transform: `translate(${ex - sx}px,${ey - sy}px) scale(.45)` }
     ], { duration: 1900, delay: 350, easing: "cubic-bezier(.45,0,.3,1)" });
-    a.onfinish = () => { f.remove(); res(); };
+    a.onfinish = () => { f.remove(); burst(ex, ey); setTimeout(res, 700); };
   });
 }
 
@@ -313,6 +348,7 @@ function drawPicked() {
     x.addEventListener("click", () => { const [r] = items.splice(i, 1); if (r.src && r.file) URL.revokeObjectURL(r.src); drawPicked(); });
     t.append(x); return t;
   }));
+  if (typeof drawPv === "function" && pvOpen) drawPv();
 }
 
 function addFiles(list) {
@@ -364,6 +400,43 @@ recBtn.addEventListener("click", async () => {
   recI = setInterval(() => { recT++; $("#recs").textContent = Math.floor(recT / 60) + ":" + String(recT % 60).padStart(2, "0"); if (recT >= MAXREC) stopRec(); }, 1000);
 });
 
+/* preview of the friend's own wish (only ever shown on their own device) */
+function wishCard(box, title, name, message, list) {
+  const t = document.createElement("p"); t.className = "pvt"; t.textContent = title;
+  const h = document.createElement("h3"); h.textContent = name || T().noName;
+  const p = document.createElement("p"); p.textContent = message || T().noMsg;
+  const kids = [t, h, p];
+  const withSrc = list.filter(m => m.src), noSrc = list.filter(m => !m.src);
+  if (withSrc.length) {
+    const g = document.createElement("div"); g.className = "media";
+    for (const m of withSrc) {
+      const tile = document.createElement("div"); tile.className = "tile";
+      const k = kind(m.type); let el;
+      if (k === "image") { el = document.createElement("img"); el.alt = ""; }
+      else if (k === "video") { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.preload = "metadata"; }
+      else { el = document.createElement("audio"); el.controls = true; el.preload = "metadata"; }
+      el.src = m.src; tile.append(el); g.append(tile);
+    }
+    kids.push(g);
+  }
+  if (noSrc.length) {
+    const d = document.createElement("div");
+    for (const m of noSrc) { const c = document.createElement("span"); c.className = "chip"; const k = kind(m.type); c.textContent = (k === "video" ? T().video : k === "audio" ? T().voice : T().photo) + " · " + T().sent; d.append(c); }
+    kids.push(d);
+  }
+  box.replaceChildren(...kids);
+}
+let pvOpen = false;
+function drawPv() {
+  $("#pvb").textContent = pvOpen ? T().pvHide : T().pvBtn;
+  $("#pv").hidden = !pvOpen;
+  if (pvOpen) wishCard($("#pv"), T().pvTitle, $("#name").value.trim(), $("#msg").value.trim(), items);
+}
+function drawMine() { if (saved) wishCard($("#mine"), T().mineTitle, saved.name, saved.message, items.length ? items : (saved.media || [])); }
+$("#pvb").addEventListener("click", () => { pvOpen = !pvOpen; drawPv(); if (pvOpen) $("#pv").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" }); });
+$("#name").addEventListener("input", () => { if (pvOpen) drawPv(); });
+$("#msg").addEventListener("input", () => { if (pvOpen) drawPv(); });
+
 /* talking to the backend */
 async function api(body) {
   if (!API) { await new Promise(r => setTimeout(r, 500)); return body.action === "file" ? { ok: true, id: "preview" + Math.random().toString(36).slice(2) } : { ok: true }; }
@@ -387,6 +460,7 @@ function showDone() {
   placing = false; sky.style.cursor = "default"; sky.removeAttribute("role"); sky.setAttribute("tabindex", "-1");
   setSky("");
   form.hidden = true; $("#done").hidden = false;
+  pvOpen = false; drawPv(); drawMine();
 }
 
 $("#edit").addEventListener("click", () => {
