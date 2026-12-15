@@ -52,6 +52,10 @@ input[type=text]:focus,textarea:focus{border-color:var(--gold)}
 .tile{position:relative;border-radius:10px;overflow:hidden;background:var(--soft);aspect-ratio:1;display:grid;place-items:center}
 .tile img,.tile video{width:100%;height:100%;object-fit:cover}
 .tile audio{width:92%}
+.tile.aud{grid-column:1/-1;aspect-ratio:auto;padding:14px 50px 30px 12px}
+.pv .tile.aud{padding:12px}
+.tile.aud audio{width:100%}
+.tile span{color:var(--mute);font-size:14px}
 .tile .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .tile .cap{position:absolute;left:0;right:0;bottom:0;font-size:12px;padding:4px 8px;background:rgba(0,0,0,.55);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button.go{font:inherit;font-weight:500;font-size:17px;border:0;border-radius:99px;background:var(--fl);color:#1a0d05;padding:15px 24px;min-height:54px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,122,61,.5);transition:box-shadow .3s}
@@ -77,6 +81,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .ghostbtn{font:inherit;font-size:15px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:10px 16px;min-height:44px;cursor:pointer}
 footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
 [hidden]{display:none!important}
+@media(max-width:600px){
+  #sky{height:44vh;min-height:300px}
+  main{padding:0 16px 64px}
+  #sky{margin:0 -16px}
+  h1{margin-top:16px}
+  form{gap:18px}
+  .row{flex-direction:column}
+  #drop,#rec{padding:16px 14px;flex:none}
+  .media{grid-template-columns:repeat(2,minmax(0,1fr))}
+  button.go{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}
+}
 @media(prefers-reduced-motion:reduce){.star,.ghost,#flame.lit{animation:none}}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row .drop{flex:1 1 220px}
@@ -334,30 +349,40 @@ function mediaEl(type, src) {
   else if (k === "video") { el = document.createElement("video"); el.playsInline = true; el.muted = true; el.preload = "metadata"; }
   else if (k === "audio") { el = document.createElement("audio"); el.controls = true; el.preload = "metadata"; }
   else { el = document.createElement("span"); el.textContent = T().file; return el; }
-  if (src) el.src = src; else if (k !== "audio") { el = document.createElement("span"); el.textContent = k === "video" ? T().video : T().photo; }
+  if (src) { el.src = src; if (k === "image") el.onerror = () => { const l = document.createElement("span"); l.textContent = T().photo; el.replaceWith(l); }; } else if (k !== "audio") { el = document.createElement("span"); el.textContent = k === "video" ? T().video : T().photo; }
   else { el = document.createElement("span"); el.textContent = T().voice; }
   return el;
 }
 
 function drawPicked() {
   picked.replaceChildren(...items.map((it, i) => {
-    const t = document.createElement("div"); t.className = "tile";
+    const t = document.createElement("div"); t.className = "tile" + (kind(it.type) === "audio" ? " aud" : "");
     t.append(mediaEl(it.type, it.src));
     const c = document.createElement("div"); c.className = "cap"; c.textContent = it.name || kind(it.type); t.append(c);
     const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", T().remove + " " + (it.name || T().file));
-    x.addEventListener("click", () => { const [r] = items.splice(i, 1); if (r.src && r.file) URL.revokeObjectURL(r.src); drawPicked(); });
+    x.addEventListener("click", () => { const [r] = items.splice(i, 1); if (r.src && r.src.startsWith("blob:")) URL.revokeObjectURL(r.src); drawPicked(); });
     t.append(x); return t;
   }));
   if (typeof drawPv === "function" && pvOpen) drawPv();
 }
 
+/* preview source: data: URL for photos and audio, blob: URL (with a first-frame hint) for video */
+function addItem(f, type, name) {
+  const it = { file: f, type, name, src: null };
+  items.push(it); drawPicked();
+  if (kind(type) === "video") { try { it.src = URL.createObjectURL(f) + "#t=0.1"; } catch (_) {} drawPicked(); return; }
+  const fr = new FileReader();
+  fr.onload = () => { it.src = String(fr.result); drawPicked(); };
+  fr.onerror = () => { try { it.src = URL.createObjectURL(f); } catch (_) {} drawPicked(); };
+  fr.readAsDataURL(f);
+}
 function addFiles(list) {
   err.textContent = "";
   for (const f of list) {
     if (items.length >= MAXN) { err.textContent = T().maxN(MAXN); break; }
     if (!["image", "video", "audio"].includes(kind(f.type))) { err.textContent = T().badType(f.name); continue; }
     if (f.size > MAXB) { err.textContent = T().tooBig(f.name); continue; }
-    items.push({ file: f, type: f.type, name: f.name, src: URL.createObjectURL(f) });
+    addItem(f, f.type, f.name);
   }
   drawPicked();
 }
@@ -382,7 +407,8 @@ recBtn.addEventListener("click", async () => {
   try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch (_) { err.textContent = T().mic; return; }
   chunks = [];
-  mr = new MediaRecorder(recStream);
+  const mt = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; } });
+  mr = mt ? new MediaRecorder(recStream, { mimeType: mt }) : new MediaRecorder(recStream);
   mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   mr.onstop = () => {
     clearInterval(recI); recStream.getTracks().forEach(t => t.stop());
@@ -392,7 +418,7 @@ recBtn.addEventListener("click", async () => {
     if (blob.size) {
       const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
       const f = new File([blob], "voice-note." + ext, { type });
-      items.push({ file: f, type, name: T().voice, src: URL.createObjectURL(f) }); drawPicked();
+      addItem(f, type, T().voice);
     }
   };
   mr.start();
@@ -410,8 +436,8 @@ function wishCard(box, title, name, message, list) {
   if (withSrc.length) {
     const g = document.createElement("div"); g.className = "media";
     for (const m of withSrc) {
-      const tile = document.createElement("div"); tile.className = "tile";
       const k = kind(m.type); let el;
+      const tile = document.createElement("div"); tile.className = "tile" + (k === "audio" ? " aud" : "");
       if (k === "image") { el = document.createElement("img"); el.alt = ""; }
       else if (k === "video") { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.preload = "metadata"; }
       else { el = document.createElement("audio"); el.controls = true; el.preload = "metadata"; }
