@@ -131,8 +131,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
       </svg>
     </div>
 
-    <h1><span data-t="h1a"></span> <b data-t="h1b"></b></h1>
-    <p class="lede" data-t="lede"></p>
+    <div id="intro"><h1><span data-t="h1a"></span> <b data-t="h1b"></b></h1>
+    <p class="lede" data-t="lede"></p></div>
     <p class="demo" id="demo" hidden data-t="demo"></p>
 
     <form id="f" novalidate>
@@ -173,7 +173,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
       <button class="link" id="edit" type="button" data-t="edit"></button>
     </div>
   </section>
-  <footer data-t="foot"></footer>
+  <footer><span data-t="foot"></span><br><small style="opacity:.5">v2026-12-15.8</small></footer>
 </main>
 <script>
 {
@@ -367,15 +367,23 @@ function drawPicked() {
 }
 
 /* preview source: data: URL for photos and audio, blob: URL (with a first-frame hint) for video */
+function redraw() { drawPicked(); if (typeof drawMine === "function" && !$("#done").hidden) drawMine(); }
+function setSrc(it, blob) {
+  if (kind(it.type) === "video") { try { it.src = URL.createObjectURL(blob) + "#t=0.1"; } catch (_) {} redraw(); return; }
+  const fr = new FileReader();
+  fr.onload = () => { it.src = String(fr.result); redraw(); };
+  fr.onerror = () => { try { it.src = URL.createObjectURL(blob); } catch (_) {} redraw(); };
+  fr.readAsDataURL(blob);
+}
 function addItem(f, type, name) {
   const it = { file: f, type, name, src: null };
-  items.push(it); drawPicked();
-  if (kind(type) === "video") { try { it.src = URL.createObjectURL(f) + "#t=0.1"; } catch (_) {} drawPicked(); return; }
-  const fr = new FileReader();
-  fr.onload = () => { it.src = String(fr.result); drawPicked(); };
-  fr.onerror = () => { try { it.src = URL.createObjectURL(f); } catch (_) {} drawPicked(); };
-  fr.readAsDataURL(f);
+  items.push(it); drawPicked(); setSrc(it, f);
 }
+/* a copy of each sent file stays on this device only, so the friend can see it again later */
+const idb = (() => { let p = null; return () => p || (p = new Promise((res, rej) => { try { const r = indexedDB.open("wishes40", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } })); })();
+async function cachePut(id, blob) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction("files", "readwrite"); t.objectStore("files").put(blob, id); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (_) {} }
+async function cacheGet(id) { try { const d = await idb(); return await new Promise(res => { const q = d.transaction("files").objectStore("files").get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (_) { return null; } }
+async function hydrate(list) { for (const it of list) if (!it.src && it.id) { const b = await cacheGet(it.id); if (b) setSrc(it, b); } }
 function addFiles(list) {
   err.textContent = "";
   for (const f of list) {
@@ -479,18 +487,19 @@ function fill(w) {
   $("#msg").value = w.message || "";
   $("#chars").textContent = $("#msg").value.length + " / 4000";
   items = (w.media || []).map(m => ({ id: m.id, type: m.type, name: m.name }));
+  hydrate(items);
   drawPicked(); warm();
 }
 
 function showDone() {
   placing = false; sky.style.cursor = "default"; sky.removeAttribute("role"); sky.setAttribute("tabindex", "-1");
   setSky("");
-  form.hidden = true; $("#done").hidden = false;
+  form.hidden = true; $("#done").hidden = false; $("#intro").hidden = true;
   pvOpen = false; drawPv(); drawMine();
 }
 
 $("#edit").addEventListener("click", () => {
-  $("#done").hidden = true; form.hidden = false; placing = true; sky.style.cursor = ""; sky.setAttribute("role", "button"); sky.setAttribute("tabindex", "0");
+  $("#done").hidden = true; form.hidden = false; $("#intro").hidden = false; placing = true; sky.style.cursor = ""; sky.setAttribute("role", "button"); sky.setAttribute("tabindex", "0");
   setSky("skyMove");
   if (saved) fill(saved);
   $("#send").textContent = T().update;
@@ -513,7 +522,7 @@ form.addEventListener("submit", async e => {
       if (!it.file) { media.push({ id: it.id, type: it.type, name: it.name || "" }); continue; }
       n++; btn.textContent = T().sending(n, fresh);
       const r = await api({ action: "file", who: name, name: it.name, type: it.type, data: await toB64(it.file) });
-      it.id = r.id; delete it.file;
+      it.id = r.id; await cachePut(r.id, it.file); delete it.file;
       media.push({ id: r.id, type: it.type, name: it.name || "" });
     }
     btn.textContent = T().lighting;
