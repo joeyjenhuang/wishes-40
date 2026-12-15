@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wishes for 40</title>
+<title>Wishes for Jerry C at 40</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#070b18;--ink:#f1ede4;--mute:#9aa0b4;--line:#262c44;--soft:#10162a;--fl:#ff7a3d;--gold:#ffd27a;--pink:#ffb3c7}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Fredoka,system-ui,sans-serif;overflow-x:clip}
 main{max-width:580px;margin:0 auto;padding:0 20px 80px}
 nav{display:flex;gap:6px;justify-content:center;padding-top:16px}
 nav a{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:99px;font-size:15px}
@@ -30,8 +30,8 @@ nav a[aria-current]{color:var(--ink);background:var(--soft)}
 @keyframes flick{50%{transform:scale(1.07,.93) rotate(2deg)}}
 .fly{position:absolute;width:14px;height:20px;margin:-10px 0 0 -7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,var(--gold),var(--fl) 60%,transparent 70%);filter:drop-shadow(0 0 8px var(--fl));pointer-events:none}
 .skyhint{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
-h1{font:300 clamp(34px,8vw,48px)/1.05 Jost,sans-serif;margin:22px 0 8px;text-align:center;letter-spacing:-.01em}
-h1 b{font-weight:500;color:var(--fl)}
+h1{font:300 clamp(34px,8vw,48px)/1.05 Fredoka,sans-serif;margin:22px 0 8px;text-align:center;letter-spacing:-.01em}
+h1 b{font-weight:500;color:var(--fl);white-space:nowrap}
 .lede{color:var(--mute);margin:0 auto;max-width:36ch;text-align:center}
 form{display:grid;gap:22px;margin-top:26px}
 label{display:grid;gap:8px;font-weight:500;font-size:15px}
@@ -60,11 +60,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .note.err{border-left:3px solid var(--fl);margin:0}
 .note:empty{display:none}
 .done{text-align:center;padding:18px 0}
-.done h2{font:300 34px/1.1 Jost,sans-serif;margin:0 0 8px}
+.done h2{font:300 34px/1.1 Fredoka,sans-serif;margin:0 0 8px}
 .done h2 b{font-weight:500;color:var(--pink)}
 .link{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;cursor:pointer;padding:10px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:20px 0 16px}
-.head h2{font:300 34px/1.1 Jost,sans-serif;margin:0}
+.head h2{font:300 34px/1.1 Fredoka,sans-serif;margin:0}
 .card{border-top:1px solid var(--line);padding:20px 0;display:grid;gap:10px}
 .card h3{margin:0;font-size:18px;font-weight:500}
 .card time{color:var(--mute);font-size:13px}
@@ -105,8 +105,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
       </svg>
     </div>
 
-    <h1>Light a candle <b>for forty</b></h1>
-    <p class="lede">Write a wish, add a photo, a video or a voice note if you like, then light your candle. Its flame becomes your star on the birthday.</p>
+    <h1>Light a candle <b>for Jerry C</b></h1>
+    <p class="lede">Write a wish, add a photo, a video or a voice note if you like, then light your candle. Its flame becomes your star on his 40th birthday.</p>
     <p class="demo" id="demo" hidden>Preview mode: not connected to storage yet, so nothing is saved.</p>
 
     <form id="f" novalidate>
@@ -138,11 +138,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
 
     <div id="done" class="done" hidden>
       <h2>There's <b>your star</b></h2>
-      <p class="lede">Your wish is waiting up there for the birthday. The white stars around it belong to other friends.</p>
+      <p class="lede">Your wish is waiting up there for Jerry's birthday. The white stars around it belong to other friends.</p>
       <button class="link" id="edit" type="button">Change my wish</button>
     </div>
   </section>
-  <footer>Only the person collecting these wishes can read them. Other friends see just the stars.</footer>
+  <footer>Jerry sees the wishes on his birthday. Other friends see just the stars.</footer>
 </main>
 <script>
 {
