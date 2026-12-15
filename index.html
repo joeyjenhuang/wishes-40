@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,7 +29,7 @@ nav a[aria-current]{color:var(--ink);background:var(--soft)}
 #flame.lit{animation:flick 1.6s ease-in-out infinite}
 @keyframes flick{50%{transform:scale(1.07,.93) rotate(2deg)}}
 .fly{position:absolute;width:14px;height:20px;margin:-10px 0 0 -7px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,var(--gold),var(--fl) 60%,transparent 70%);filter:drop-shadow(0 0 8px var(--fl));pointer-events:none}
-.skyhint{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
+.skyhint{position:absolute;top:60px;padding:0 16px;left:0;right:0;text-align:center;font-size:14px;color:var(--mute);pointer-events:none}
 h1{font:300 clamp(34px,8vw,48px)/1.05 Fredoka,sans-serif;margin:22px 0 8px;text-align:center;letter-spacing:-.01em}
 h1 b{font-weight:500;color:var(--fl);white-space:nowrap}
 .lede{color:var(--mute);margin:0 auto;max-width:36ch;text-align:center}
@@ -84,6 +84,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
 .rec.on{border-style:solid;border-color:var(--fl)}
 .rec .dotrec{width:12px;height:12px;border-radius:50%;background:var(--fl)}
 .rec.on .dotrec{animation:tw 1s infinite}
+#lang{position:absolute;top:10px;right:14px;z-index:3;font:inherit;font-size:14px;background:rgba(16,22,42,.8);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+#lang:hover{border-color:var(--gold)}
 .demo{font-size:13px;color:var(--gold);text-align:center;margin-top:10px}
 </style>
 </head>
@@ -91,7 +93,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
 <main>
   <section id="v-form">
     <div id="sky" tabindex="0" role="button" aria-label="Choose where your star will shine">
-      <div class="skyhint" id="skyhint">Tap the sky to choose where your star will shine</div>
+      <button id="lang" type="button" aria-label="Switch language">English</button>
+      <div class="skyhint" id="skyhint"></div>
       <svg id="cake" viewBox="0 0 120 150" aria-hidden="true">
         <g id="flame" opacity="0">
           <path d="M60 14c8 11 12 19 12 26a12 12 0 0 1-24 0c0-7 4-15 12-26z" fill="#ff7a3d"/>
@@ -105,44 +108,44 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:36px}
       </svg>
     </div>
 
-    <h1>Light a candle <b>for Jerry C</b></h1>
-    <p class="lede">Write a wish, add a photo, a video or a voice note if you like, then light your candle. Its flame becomes your star on his 40th birthday.</p>
-    <p class="demo" id="demo" hidden>Preview mode: not connected to storage yet, so nothing is saved.</p>
+    <h1><span data-t="h1a"></span> <b data-t="h1b"></b></h1>
+    <p class="lede" data-t="lede"></p>
+    <p class="demo" id="demo" hidden data-t="demo"></p>
 
     <form id="f" novalidate>
-      <label>Your name
-        <input type="text" id="name" autocomplete="name" maxlength="80" placeholder="So they know who it's from" required>
+      <label><span data-t="nameL"></span>
+        <input type="text" id="name" autocomplete="name" maxlength="80" data-tp="nameP" required>
       </label>
-      <label>Your wish
-        <textarea id="msg" maxlength="4000" placeholder="A memory, a hope for the next forty, or just happy birthday."></textarea>
+      <label><span data-t="msgL"></span>
+        <textarea id="msg" maxlength="4000" data-tp="msgP"></textarea>
         <small id="chars">0 / 4000</small>
       </label>
       <div>
         <div class="row">
           <label class="drop" id="drop">
             <input type="file" id="file" multiple accept="image/*,video/*,audio/*">
-            <b>Add photos or video</b>
-            <span class="hint">Optional. Up to 4 files, 30 MB each.</span>
+            <b data-t="addB"></b>
+            <span class="hint" data-t="addH"></span>
           </label>
           <button class="rec" id="rec" type="button" hidden>
             <span class="dotrec"></span>
-            <b id="rect">Record a voice note</b>
-            <span class="hint" id="recs">Up to 2 minutes</span>
+            <b id="rect"></b>
+            <span class="hint" id="recs"></span>
           </button>
         </div>
         <div class="media" id="picked" style="margin-top:12px"></div>
       </div>
       <div id="err" class="note err" role="alert"></div>
-      <button class="go" id="send" type="submit">Light my candle</button>
+      <button class="go" id="send" type="submit"></button>
     </form>
 
     <div id="done" class="done" hidden>
-      <h2>There's <b>your star</b></h2>
-      <p class="lede">Your wish is waiting up there for Jerry's birthday. The white stars around it belong to other friends.</p>
-      <button class="link" id="edit" type="button">Change my wish</button>
+      <h2><span data-t="doneA"></span> <b data-t="doneB"></b></h2>
+      <p class="lede" data-t="doneP"></p>
+      <button class="link" id="edit" type="button" data-t="edit"></button>
     </div>
   </section>
-  <footer>Jerry sees the wishes on his birthday. Other friends see just the stars.</footer>
+  <footer data-t="foot"></footer>
 </main>
 <script>
 {
@@ -158,6 +161,75 @@ const KEY = "wishes40";
 let saved = store.get(KEY); // {id, name, message, media:[{id,type,name}], star}
 let items = [], pos = null, ghost = null, mineEl = null, tagEl = null, placing = true;
 
+const TX = {
+  en: {
+    h1a: "Light a candle", h1b: "for Jerry C",
+    lede: "Write a wish, add a photo, a video or a voice note if you like, then light your candle. Its flame becomes your star on his 40th birthday.",
+    demo: "Preview mode: not connected to storage yet, so nothing is saved.",
+    nameL: "Your name", nameP: "So he knows who it's from",
+    msgL: "Your wish", msgP: "A memory, a hope for the next forty, or just happy birthday.",
+    addB: "Add photos or video", addH: "Optional. Up to 4 files, 30 MB each.",
+    rec: "Record a voice note", recH: "Up to 2 minutes", recStop: "Stop recording",
+    light: "Light my candle", update: "Update my wish", lighting: "Lighting…",
+    sending: (n, m) => "Sending file " + n + " of " + m + "…",
+    doneA: "There's", doneB: "your star",
+    doneP: "Your wish is waiting up there for Jerry's birthday. The white stars around it belong to other friends.",
+    edit: "Change my wish",
+    foot: "Jerry sees the wishes on his birthday. Other friends see just the stars.",
+    skyPick: "Tap the sky to choose where your star will shine", skyPlaced: "That's your spot. Tap again to move it.", skyMove: "Tap the sky to move your star, or leave it where it is.",
+    you: "you", voice: "Voice note", photo: "Photo", video: "Video", file: "File", remove: "Remove",
+    maxN: n => "You can add up to " + n + " files.",
+    badType: f => f + " isn't a photo, video or audio file.",
+    tooBig: f => f + " is over 30 MB. Try a shorter clip, or record it at a lower quality.",
+    mic: "Couldn't use the microphone. Check that this site is allowed to use it, or upload a recording instead.",
+    needName: "Please add your name so he knows who it's from.",
+    needWish: "Write a wish or add a photo, video or voice note.",
+    net: "Couldn't reach the wish box. Check your connection and try again.",
+    langBtn: "中文", langLabel: "切換成中文"
+  },
+  zh: {
+    h1a: "為 Jerry C", h1b: "點一根蠟燭",
+    lede: "寫下你的祝福，也可以附上照片、影片或語音留言，然後點亮你的蠟燭。在他 40 歲生日那天，燭火會化成屬於你的一顆星星。",
+    demo: "預覽模式：尚未連線到儲存空間，所以不會儲存任何內容。",
+    nameL: "你的名字", nameP: "讓他知道是誰送的祝福",
+    msgL: "你的祝福", msgP: "一段回憶、對下一個四十年的期許，或是一句生日快樂。",
+    addB: "加入照片或影片", addH: "可不加。最多 4 個檔案，每個 30 MB 以內。",
+    rec: "錄一段語音留言", recH: "最長 2 分鐘", recStop: "停止錄音",
+    light: "點亮我的蠟燭", update: "更新我的祝福", lighting: "點火中…",
+    sending: (n, m) => "正在傳送第 " + n + " 個檔案，共 " + m + " 個…",
+    doneA: "那是", doneB: "你的星星",
+    doneP: "你的祝福正在天上等著 Jerry 的生日。旁邊的白色星星，是其他朋友的祝福。",
+    edit: "修改我的祝福",
+    foot: "Jerry 會在生日那天看到大家的祝福。其他朋友只看得到星星。",
+    skyPick: "點一下夜空，選擇你的星星要在哪裡閃耀", skyPlaced: "就是這裡！再點一下可以換位置。", skyMove: "點一下夜空可以移動你的星星，也可以留在原處。",
+    you: "你", voice: "語音留言", photo: "照片", video: "影片", file: "檔案", remove: "移除",
+    maxN: n => "最多只能加入 " + n + " 個檔案。",
+    badType: f => f + " 不是照片、影片或音訊檔。",
+    tooBig: f => f + " 超過 30 MB。請試試較短的片段，或用較低畫質錄製。",
+    mic: "無法使用麥克風。請確認這個網站有麥克風權限，或改為上傳錄好的檔案。",
+    needName: "請填上你的名字，讓他知道是誰送的祝福。",
+    needWish: "請寫下祝福，或加入照片、影片或語音留言。",
+    net: "無法連到祝福信箱。請檢查網路連線後再試一次。",
+    langBtn: "English", langLabel: "Switch to English"
+  }
+};
+let lang = (() => { try { const v = localStorage.getItem("wishes40lang"); if (v === "en" || v === "zh") return v; } catch (_) {} return /^zh/i.test(navigator.language || "") ? "zh" : "en"; })();
+const T = () => TX[lang];
+let skyState = "pick", recording = false;
+function setSky(k) { skyState = k; $("#skyhint").textContent = k ? T()[k] : ""; }
+function applyLang() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hant-TW" : "en";
+  document.title = lang === "zh" ? "給 Jerry C 的 40 歲祝福" : "Wishes for Jerry C at 40";
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = T()[el.dataset.t];
+  for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = T()[el.dataset.tp];
+  $("#lang").textContent = T().langBtn; $("#lang").setAttribute("aria-label", T().langLabel);
+  setSky(skyState); err.textContent = "";
+  if (!recording) { $("#rect").textContent = T().rec; $("#recs").textContent = T().recH; }
+  const b = $("#send"); if (!b.disabled) b.textContent = saved ? T().update : T().light;
+  if (typeof drawPicked === "function") drawPicked();
+}
+$("#lang").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; try { localStorage.setItem("wishes40lang", lang); } catch (_) {} applyLang(); });
+
 if (!API) $("#demo").hidden = false;
 
 for (let i = 0; i < 70; i++) { const d = document.createElement("div"); d.className = "dot"; d.style.left = Math.random() * 100 + "%"; d.style.top = Math.random() * 78 + "%"; sky.prepend(d); }
@@ -167,7 +239,7 @@ function place(p) {
   pos = clampPos(p.x, p.y);
   if (!ghost) { ghost = document.createElement("div"); ghost.className = "ghost"; sky.append(ghost); }
   ghost.style.left = pos.x * 100 + "%"; ghost.style.top = pos.y * 100 + "%";
-  $("#skyhint").textContent = "That's your spot. Tap again to move it.";
+  setSky("skyPlaced");
 }
 sky.addEventListener("click", e => {
   if (!placing) return;
@@ -190,7 +262,7 @@ function drawStar(p, mine, label) {
   if (mine) {
     if (mineEl) mineEl.remove(); if (tagEl) tagEl.remove();
     mineEl = el;
-    tagEl = document.createElement("div"); tagEl.className = "tag"; tagEl.textContent = label || "you";
+    tagEl = document.createElement("div"); tagEl.className = "tag"; tagEl.textContent = label || T().you;
     tagEl.style.left = el.style.left; tagEl.style.top = el.style.top; sky.append(tagEl);
   }
   return el;
@@ -226,9 +298,9 @@ function mediaEl(type, src) {
   if (k === "image") { el = document.createElement("img"); el.alt = ""; }
   else if (k === "video") { el = document.createElement("video"); el.playsInline = true; el.muted = true; el.preload = "metadata"; }
   else if (k === "audio") { el = document.createElement("audio"); el.controls = true; el.preload = "metadata"; }
-  else { el = document.createElement("span"); el.textContent = "File"; return el; }
-  if (src) el.src = src; else if (k !== "audio") { el = document.createElement("span"); el.textContent = k === "video" ? "Video" : "Photo"; }
-  else { el = document.createElement("span"); el.textContent = "Voice note"; }
+  else { el = document.createElement("span"); el.textContent = T().file; return el; }
+  if (src) el.src = src; else if (k !== "audio") { el = document.createElement("span"); el.textContent = k === "video" ? T().video : T().photo; }
+  else { el = document.createElement("span"); el.textContent = T().voice; }
   return el;
 }
 
@@ -237,7 +309,7 @@ function drawPicked() {
     const t = document.createElement("div"); t.className = "tile";
     t.append(mediaEl(it.type, it.src));
     const c = document.createElement("div"); c.className = "cap"; c.textContent = it.name || kind(it.type); t.append(c);
-    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + (it.name || "file"));
+    const x = document.createElement("button"); x.type = "button"; x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", T().remove + " " + (it.name || T().file));
     x.addEventListener("click", () => { const [r] = items.splice(i, 1); if (r.src && r.file) URL.revokeObjectURL(r.src); drawPicked(); });
     t.append(x); return t;
   }));
@@ -246,9 +318,9 @@ function drawPicked() {
 function addFiles(list) {
   err.textContent = "";
   for (const f of list) {
-    if (items.length >= MAXN) { err.textContent = "You can add up to " + MAXN + " files."; break; }
-    if (!["image", "video", "audio"].includes(kind(f.type))) { err.textContent = f.name + " isn't a photo, video or audio file."; continue; }
-    if (f.size > MAXB) { err.textContent = f.name + " is over 30 MB. Try a shorter clip, or record it at a lower quality."; continue; }
+    if (items.length >= MAXN) { err.textContent = T().maxN(MAXN); break; }
+    if (!["image", "video", "audio"].includes(kind(f.type))) { err.textContent = T().badType(f.name); continue; }
+    if (f.size > MAXB) { err.textContent = T().tooBig(f.name); continue; }
     items.push({ file: f, type: f.type, name: f.name, src: URL.createObjectURL(f) });
   }
   drawPicked();
@@ -270,25 +342,25 @@ function stopRec() { if (mr && mr.state === "recording") mr.stop(); }
 recBtn.addEventListener("click", async () => {
   err.textContent = "";
   if (mr && mr.state === "recording") return stopRec();
-  if (items.length >= MAXN) { err.textContent = "You can add up to " + MAXN + " files."; return; }
+  if (items.length >= MAXN) { err.textContent = T().maxN(MAXN); return; }
   try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch (_) { err.textContent = "Couldn't use the microphone. Check that this site is allowed to use it, or upload a recording instead."; return; }
+  catch (_) { err.textContent = T().mic; return; }
   chunks = [];
   mr = new MediaRecorder(recStream);
   mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   mr.onstop = () => {
     clearInterval(recI); recStream.getTracks().forEach(t => t.stop());
-    recBtn.classList.remove("on"); $("#rect").textContent = "Record a voice note"; $("#recs").textContent = "Up to 2 minutes";
+    recording = false; recBtn.classList.remove("on"); $("#rect").textContent = T().rec; $("#recs").textContent = T().recH;
     const type = (mr.mimeType || "audio/webm").split(";")[0];
     const blob = new Blob(chunks, { type });
     if (blob.size) {
       const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
       const f = new File([blob], "voice-note." + ext, { type });
-      items.push({ file: f, type, name: "Voice note", src: URL.createObjectURL(f) }); drawPicked();
+      items.push({ file: f, type, name: T().voice, src: URL.createObjectURL(f) }); drawPicked();
     }
   };
   mr.start();
-  recT = 0; recBtn.classList.add("on"); $("#rect").textContent = "Stop recording";
+  recT = 0; recording = true; recBtn.classList.add("on"); $("#rect").textContent = T().recStop;
   recI = setInterval(() => { recT++; $("#recs").textContent = Math.floor(recT / 60) + ":" + String(recT % 60).padStart(2, "0"); if (recT >= MAXREC) stopRec(); }, 1000);
 });
 
@@ -313,15 +385,15 @@ function fill(w) {
 
 function showDone() {
   placing = false; sky.style.cursor = "default"; sky.removeAttribute("role"); sky.setAttribute("tabindex", "-1");
-  $("#skyhint").textContent = "";
+  setSky("");
   form.hidden = true; $("#done").hidden = false;
 }
 
 $("#edit").addEventListener("click", () => {
   $("#done").hidden = true; form.hidden = false; placing = true; sky.style.cursor = ""; sky.setAttribute("role", "button"); sky.setAttribute("tabindex", "0");
-  $("#skyhint").textContent = "Tap the sky to move your star, or leave it where it is.";
+  setSky("skyMove");
   if (saved) fill(saved);
-  $("#send").textContent = "Update my wish";
+  $("#send").textContent = T().update;
 });
 
 form.addEventListener("submit", async e => {
@@ -329,8 +401,8 @@ form.addEventListener("submit", async e => {
   err.textContent = "";
   stopRec();
   const name = $("#name").value.trim(), message = $("#msg").value.trim();
-  if (!name) { err.textContent = "Please add your name so they know who it's from."; $("#name").focus(); return; }
-  if (!message && !items.length) { err.textContent = "Write a wish or add a photo, video or voice note."; return; }
+  if (!name) { err.textContent = T().needName; $("#name").focus(); return; }
+  if (!message && !items.length) { err.textContent = T().needWish; return; }
   if (!pos) place({ x: .15 + Math.random() * .7, y: .12 + Math.random() * .4 });
   const btn = $("#send"); btn.disabled = true;
   setLit(true);
@@ -339,12 +411,12 @@ form.addEventListener("submit", async e => {
     const fresh = items.filter(i => i.file).length; let n = 0;
     for (const it of items) {
       if (!it.file) { media.push({ id: it.id, type: it.type, name: it.name || "" }); continue; }
-      n++; btn.textContent = "Sending file " + n + " of " + fresh + "…";
+      n++; btn.textContent = T().sending(n, fresh);
       const r = await api({ action: "file", who: name, name: it.name, type: it.type, data: await toB64(it.file) });
       it.id = r.id; delete it.file;
       media.push({ id: r.id, type: it.type, name: it.name || "" });
     }
-    btn.textContent = "Lighting…";
+    btn.textContent = T().lighting;
     const id = (saved && saved.id) || newId();
     const star = { x: +pos.x.toFixed(4), y: +pos.y.toFixed(4) };
     await api({ action: "wish", id, name, message, media, star });
@@ -356,9 +428,9 @@ form.addEventListener("submit", async e => {
     showDone();
   } catch (x) {
     setLit(false);
-    err.textContent = (x && x.message && x.message !== "Failed to fetch") ? x.message : "Couldn't reach the wish box. Check your connection and try again.";
+    err.textContent = (x && x.message && x.message !== "Failed to fetch") ? x.message : T().net;
   } finally {
-    btn.disabled = false; btn.textContent = saved ? "Update my wish" : "Light my candle";
+    btn.disabled = false; btn.textContent = saved ? T().update : T().light;
   }
 });
 
@@ -376,7 +448,8 @@ form.addEventListener("submit", async e => {
   } catch (_) {}
 })();
 
-if (saved && saved.star) { pos = clampPos(saved.star.x, saved.star.y); drawStar(pos, true, saved.name); fill(saved); showDone(); $("#send").textContent = "Update my wish"; }
+applyLang();
+if (saved && saved.star) { pos = clampPos(saved.star.x, saved.star.y); drawStar(pos, true, saved.name); fill(saved); showDone(); $("#send").textContent = T().update; }
 }
 </script>
 </body>
